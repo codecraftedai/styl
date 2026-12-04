@@ -3,40 +3,34 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Plus } from "lucide-react";
-import { motion } from "motion/react";
 import { cn } from "@/lib/cn";
 import { NAV, isActive } from "./nav-items";
 
-const SPRING = { type: "spring", stiffness: 520, damping: 38 } as const;
-
-/**
- * Phone tab bar: a floating capsule. The active tab grows into a white pill with its label,
- * so the current place is always named; Add sits in the middle of the thumb zone.
- */
 export function BottomNav({ onAdd }: { onAdd: () => void }) {
   const path = usePathname();
-  const tab = (i: (typeof NAV)[number]) => {
-    const on = isActive(path, i.href);
-    return (
-      <Link key={i.href} href={i.href} aria-current={on ? "page" : undefined} aria-label={i.label}
-        className={cn("relative flex h-12 min-w-12 items-center justify-center rounded-full transition-colors active:scale-95", on ? "px-4 text-on-ink" : "flex-1 text-ink-3 hover:text-ink")}>
-        {on && <motion.span layoutId="tab-pill" className="absolute inset-0 rounded-full bg-ink" transition={SPRING} />}
-        <span className="relative flex items-center gap-2">
-          <i.icon className={cn("size-5", on ? "stroke-2" : "stroke-[1.5]")} aria-hidden />
-          {on && <motion.span initial={{ opacity: 0, x: -4 }} animate={{ opacity: 1, x: 0 }} className="text-caption font-semibold">{i.label}</motion.span>}
-        </span>
-      </Link>
-    );
-  };
+
   return (
-    <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden">
-      <div className="mx-auto flex max-w-md items-center gap-1 rounded-full border border-line bg-surface/85 p-1.5 shadow-float backdrop-blur-xl">
-        {NAV.slice(0, 2).map(tab)}
+    <nav aria-label="Main" className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden">
+      <div className="mx-auto flex max-w-md items-center gap-2">
+        <div className="pointer-events-auto grid min-w-0 flex-1 grid-cols-4 gap-0.5 rounded-full border border-ink/12 bg-surface/94 p-1 shadow-float backdrop-blur-xl">
+          {NAV.map((item) => {
+            const active = isActive(path, item.href);
+            return (
+              <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined}
+                className={cn(
+                  "flex min-h-[52px] min-w-0 flex-col items-center justify-center gap-1 rounded-full text-[11px] leading-tight font-medium transition-colors",
+                  active ? "bg-champagne/12 text-champagne-ink" : "text-ink-3 hover:bg-stone hover:text-ink",
+                )}>
+                <item.icon className="size-[18px]" strokeWidth={active ? 2.2 : 1.7} aria-hidden />
+                {item.label}
+              </Link>
+            );
+          })}
+        </div>
         <button type="button" onClick={onAdd} aria-label="Add item"
-          className="flex size-12 shrink-0 items-center justify-center rounded-full border border-line bg-stone text-ink transition-[background-color,transform] hover:bg-line active:scale-90">
-          <Plus className="size-5" />
+          className="pointer-events-auto grid size-[54px] shrink-0 place-items-center rounded-full border border-ink/10 bg-champagne text-on-ink shadow-float transition-[background-color,transform] hover:bg-champagne-ink active:scale-95">
+          <Plus className="size-6" aria-hidden />
         </button>
-        {NAV.slice(2).map(tab)}
       </div>
     </nav>
   );

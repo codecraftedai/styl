@@ -10,7 +10,7 @@ const ACCEPT = "image/*";
 /** Two native file inputs: `capture` opens the camera on phones, the other opens the library. */
 export function AddSheet({ open, onClose, onPick }: AddSheetProps) {
   const option = (icon: React.ReactNode, title: string, body: string, capture?: boolean) => (
-    <label className="flex cursor-pointer items-center gap-4 rounded-lg border border-line p-4 transition-colors hover:border-ink-3 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-champagne">
+    <label className="flex cursor-pointer items-center gap-4 rounded-lg border border-line p-3 transition-colors hover:bg-stone has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-champagne">
       <span className="flex size-11 items-center justify-center rounded-full bg-stone">{icon}</span>
       <span className="flex-1">
         <span className="block text-ink">{title}</span>
@@ -28,10 +28,10 @@ export function AddSheet({ open, onClose, onPick }: AddSheetProps) {
   );
   return (
     <BottomSheet open={open} onClose={onClose} title="Add to wardrobe">
-      <p className="mb-4 text-caption text-ink-3">Lay the item flat or hang it in good light. Clear photo, one item, plain background. We&apos;ll read the rest.</p>
+      <p className="mb-4 text-caption text-ink-3">Use one clear photo per piece. A plain background helps.</p>
       <div className="flex flex-col gap-3">
         {option(<Camera className="size-5" aria-hidden />, "Take a photo", "Use your camera", true)}
-        {option(<Images className="size-5" aria-hidden />, "Choose from library", "Pick one or several photos (up to 10)")}
+        {option(<Images className="size-5" aria-hidden />, "Choose from library", "Select up to 10 photos")}
       </div>
     </BottomSheet>
   );

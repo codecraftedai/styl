@@ -1,7 +1,7 @@
 import { Home, Layers, Shirt, User } from "lucide-react";
 
 export const NAV = [
-  { href: "/", label: "Home", icon: Home },
+  { href: "/", label: "Today", icon: Home },
   { href: "/wardrobe", label: "Wardrobe", icon: Shirt },
   { href: "/outfits", label: "Outfits", icon: Layers },
   { href: "/profile", label: "Profile", icon: User },

@@ -112,7 +112,7 @@ export default function AddItem() {
   return (
     <Guard need="app">
       <div className="mx-auto min-h-dvh max-w-2xl pt-safe">
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between bg-ivory/85 px-4 backdrop-blur-md">
+        <header className="sticky top-0 z-20 flex h-16 items-center justify-between bg-ivory px-4">
           <button type="button" onClick={() => router.back()} aria-label="Close" className="flex size-11 items-center justify-center rounded-full hover:bg-stone"><X className="size-5" /></button>
           <p className="text-label uppercase text-ink-3">{batch || stage === "review" ? "Check the details" : "Add to wardrobe"}</p>
           <span className="size-11" />
@@ -122,7 +122,7 @@ export default function AddItem() {
         <AnimatePresence mode="wait">
           {stage === "pick" && (
             <motion.div key="pick" exit={{ opacity: 0 }} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ ease: EASE }} className="px-6 pt-6">
-              <h1 className="font-display text-title">Clear photos, <em>one piece each</em>.</h1>
+              <h1 className="font-display text-title">Add to wardrobe</h1>
               <ul className="mt-4 flex flex-col gap-1.5 text-caption text-ink-3">
                 <li>Lay it flat or hang it, on a plain background.</li>
                 <li>Good daylight, no flash. Whole item in frame.</li>

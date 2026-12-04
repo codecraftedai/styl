@@ -3,12 +3,11 @@
 import { useCallback, useMemo, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence } from "motion/react";
-import { ArrowDownUp, Check, Heart, Search, Shirt, SlidersHorizontal, WashingMachine, X } from "lucide-react";
+import { ArrowDownUp, Check, Heart, Plus, Shirt, SlidersHorizontal, WashingMachine } from "lucide-react";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { EmptyState } from "@/components/ui/empty-state";
-import { IconButton } from "@/components/ui/icon-button";
 import { SearchField } from "@/components/ui/search-field";
 import { Shortcut } from "@/components/ui/shortcut";
 import { Swatch } from "@/components/ui/swatch";
@@ -32,7 +31,6 @@ export default function Wardrobe() {
   const { items, urls, updateItem, profile, setLaundry } = useStore();
   const laundry = useMemo(() => profile?.prefs.laundry ?? [], [profile]);
   const [q, setQ] = useState("");
-  const [searching, setSearching] = useState(false);
   const [category, setCategory] = useState("All");
   const [liked, setLiked] = useState(false);
   const [washing, setWashing] = useState(false);
@@ -62,13 +60,11 @@ export default function Wardrobe() {
           <h1 className="font-display text-title">Wardrobe</h1>
           <p className="mt-1 text-caption text-ink-3">{items.length} {items.length === 1 ? "piece" : "pieces"}</p>
         </div>
-        <div className="flex items-center gap-2">
-          {items.length > 0 && <IconButton label={searching ? "Close search" : "Search wardrobe"} tone="filled" pressed={searching}
-            icon={searching ? <X className="size-[18px]" /> : <Search className="size-[18px]" />} onClick={() => { setSearching((s) => !s); setQ(""); }} />}
-          <Link href="/profile" aria-label="Profile" className="flex size-11 items-center justify-center rounded-full bg-ink font-display text-heading text-on-ink transition-transform active:scale-95">
-            {profile?.name?.[0]?.toUpperCase() ?? "S"}
+        {items.length > 0 && (
+          <Link href="/add" className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-ink px-4 text-caption font-semibold text-on-ink hover:bg-ink/90">
+            <Plus className="size-4" aria-hidden /> Add piece
           </Link>
-        </div>
+        )}
       </header>
 
       {items.length === 0 ? (
@@ -77,7 +73,7 @@ export default function Wardrobe() {
           action={<Link href="/add" className="inline-flex h-12 items-center rounded-full bg-ink px-6 font-semibold text-on-ink transition-colors hover:bg-ink/90">Add first piece</Link>} />
       ) : (
         <>
-          {searching && <div className="mb-5 animate-fade-up"><SearchField autoFocus value={q} onChange={(e) => setQ(e.target.value)} onClear={() => setQ("")} placeholder="Search name, brand, colour" /></div>}
+          <div className="mb-4 max-w-lg"><SearchField value={q} onChange={(e) => setQ(e.target.value)} onClear={() => setQ("")} placeholder="Search your wardrobe" /></div>
 
           <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 no-scrollbar md:-mx-10 md:px-10">
             <Shortcut icon={<ArrowDownUp className="size-[18px]" />} label="Sort" onClick={() => setSheet("sort")} />
@@ -87,7 +83,7 @@ export default function Wardrobe() {
           </div>
 
           {/* Only the category pills stick: search and shortcuts scroll away so the grid keeps the screen. */}
-          <div className="sticky top-0 z-20 -mx-4 mt-4 bg-ivory/85 px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-3 backdrop-blur-xl md:-mx-10 md:px-10">
+          <div className="sticky top-0 z-20 -mx-4 mt-4 bg-ivory px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-3 md:-mx-10 md:px-10">
             <div className="-mx-4 flex gap-2 overflow-x-auto px-4 no-scrollbar md:-mx-10 md:px-10">
               {categories.map((c) => <Chip key={c} selected={category === c} onClick={() => setCategory(c)}>{c}</Chip>)}
             </div>

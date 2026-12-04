@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Bookmark, Check, Lightbulb, RefreshCw, Shirt } from "lucide-react";
+import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { today, useStore } from "@/lib/store";
@@ -13,6 +14,7 @@ import { ScoreBreakdown } from "./score-breakdown";
 import { ShopIdea } from "./shop-idea";
 
 type SuggestionCardProps = {
+  featured?: boolean;
   s: Suggestion; occasion: Occasion;
   /** Position in the ranked list (0 = first). */ index: number;
   /** Overrides the piece count, e.g. "2 of 6". */ meta?: string;
@@ -29,7 +31,7 @@ function titleFor(s: Suggestion, index: number, edited: boolean) {
   return index === 0 ? "Top pick for you" : `Option ${index + 1}`;
 }
 
-export function SuggestionCard({ s: suggested, occasion, index, meta, swapper, onNext, must }: SuggestionCardProps) {
+export function SuggestionCard({ s: suggested, occasion, index, meta, swapper, onNext, must, featured = false }: SuggestionCardProps) {
   const { urls, markWorn, saveOutfit } = useStore();
   const [saved, setSaved] = useState(false);
   // The look as the user has adjusted it. Parents key this card by its pieces, so a new suggestion starts fresh.
@@ -38,19 +40,22 @@ export function SuggestionCard({ s: suggested, occasion, index, meta, swapper, o
   const swappable = swapper && s.items.some((i) => swapper.can(s.items, i));
   const wornToday = s.items.every((i) => i.lastWorn === today());
   return (
-    <article className="flex flex-col rounded-xl border border-line bg-surface p-3 md:p-4">
+    <article className={cn("grid items-start gap-3 rounded-xl border border-line bg-surface p-2.5 sm:p-3", featured && "sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:gap-4")}>
+      <div className="min-w-0">
       <Collage items={s.items} urls={urls} swappable={(i) => !!swapper?.can(s.items, i)}
         onSwap={swapper && ((i) => { const next = swapper.next(s.items, i); if (next) { setLook(next); setSaved(false); } })} />
       {swappable && <p className="mt-2.5 text-center text-[12px] text-ink-3">Tap a piece to swap it</p>}
 
-      <div className="px-2 pt-4">
-        <div className="flex items-center justify-between gap-3">
+      </div>
+
+      <div className="min-w-0 px-2 pt-1 sm:px-1">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="min-w-0">
             <h3 className="font-display text-[1.375rem] leading-tight tracking-tight">{titleFor(s, index, edited)}</h3>
             <p className="mt-0.5 text-[12px] text-ink-3 tabular-nums">{meta ?? `${s.items.length} pieces`} · {occasion}</p>
           </div>
           {onNext && (
-            <button type="button" onClick={onNext} className="flex h-10 shrink-0 items-center gap-2 rounded-full border border-line px-4 text-caption font-medium text-ink transition-colors hover:border-ink-3 active:scale-95">
+            <button type="button" onClick={onNext} className="flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-stone px-3 text-caption font-medium text-ink transition-colors hover:bg-line active:scale-95">
               <RefreshCw className="size-3.5" aria-hidden /> Next look
             </button>
           )}
@@ -61,10 +66,10 @@ export function SuggestionCard({ s: suggested, occasion, index, meta, swapper, o
 
         {s.reasons.length > 0 && (
           <section aria-label="Why this works" className="mt-4">
-            <h4 className="mb-2 text-label uppercase text-ink-3">Why this works</h4>
-            <ul className="divide-y divide-line rounded-md bg-stone/60">
+            <h4 className="mb-1 text-caption font-semibold text-ink">Why this works</h4>
+            <ul className="flex flex-col gap-2">
               {s.reasons.map((r) => (
-                <li key={r} className="flex items-start gap-2.5 px-3.5 py-2.5 text-caption text-ink-2">
+                <li key={r} className="flex items-start gap-2.5 text-caption text-ink-2">
                   <Check className="mt-0.5 size-3.5 shrink-0 text-champagne" aria-hidden />{r}
                 </li>
               ))}

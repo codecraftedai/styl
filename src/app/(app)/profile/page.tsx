@@ -88,7 +88,7 @@ function Profile() {
   return (
     <div className="mx-auto max-w-2xl px-4 pt-safe md:px-10">
       <header className="flex items-center gap-4 pt-8 pb-8">
-        <span className="flex size-18 shrink-0 items-center justify-center rounded-full bg-ink font-display text-[2rem] text-on-ink">{profile?.name?.[0]?.toUpperCase() ?? "S"}</span>
+        <span className="flex size-18 shrink-0 items-center justify-center rounded-full bg-champagne font-display text-[2rem] text-on-ink">{profile?.name?.[0]?.toUpperCase() ?? "S"}</span>
         <div className="min-w-0">
           <h1 className="font-display text-title">{profile?.name}</h1>
           <p className="truncate text-caption text-ink-3">{mode === "local" ? "Demo mode · saved in this browser" : session?.email}</p>

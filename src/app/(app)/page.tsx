@@ -3,7 +3,7 @@
 import { useCallback, useMemo, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowRight, CircleAlert, Plus, Sparkles } from "lucide-react";
+import { ArrowRight, Bookmark, CircleAlert, Plus, Shirt, Sparkles } from "lucide-react";
 import { wardrobeGaps } from "@/lib/gaps";
 import { needsReview } from "@/lib/analysis";
 import { EMPTY_PREFS } from "@/lib/types";
@@ -19,7 +19,6 @@ import { defaultOccasion, useOccasions, useSuggestions } from "@/lib/use-suggest
 import type { Item } from "@/lib/types";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
-const GOAL = 5;
 
 function greeting() {
   const h = new Date().getHours();
@@ -77,23 +76,19 @@ export default function Home() {
     .slice(0, 10);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pt-safe md:px-10">
-      <header className="pt-8 md:pt-12">
-        <div className="flex items-start justify-between gap-4">
-          <div className="min-w-0">
-            <motion.p className="text-label uppercase text-ink-3" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>{greeting()}</motion.p>
-            <h1 className="mt-1.5 truncate font-display text-title md:text-display">{profile?.name}.</h1>
+    <div className="mx-auto max-w-5xl px-4 pt-safe md:px-10">
+      <header className="pt-5 md:pt-12">
+        <div className="mb-7 flex min-h-11 items-center justify-between md:mb-3">
+          <span className="font-display text-[1.375rem] tracking-tight md:hidden">Styl</span>
+          <div className="flex items-center gap-3 text-caption text-ink-3">
+            <span className="hidden sm:inline">{new Date().toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" })}</span>
+            <Link href="/profile?edit=season" aria-label="Change season" className="inline-flex min-h-11 items-center rounded-full border border-line px-3 transition-colors hover:bg-stone">
+              <WeatherLine weather={weather} now={now} season={season} wet={wet} />
+            </Link>
           </div>
-          <Link href="/profile" aria-label="Profile" className="flex size-12 shrink-0 items-center justify-center rounded-full bg-ink font-display text-[1.25rem] text-on-ink transition-transform active:scale-95 md:hidden">
-            {profile?.name?.[0]?.toUpperCase() ?? "S"}
-          </Link>
         </div>
-        <div className="mt-4 flex flex-wrap items-center gap-2">
-          <span className="inline-flex h-9 items-center rounded-full border border-line px-3.5 text-caption text-ink-2">
-            {new Date().toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" })}
-          </span>
-          <Link href="/profile?edit=season" aria-label="Change season" className="inline-flex h-9 items-center rounded-full border border-line px-3.5 transition-colors hover:border-ink-3"><WeatherLine weather={weather} now={now} season={season} wet={wet} /></Link>
-        </div>
+        <p className="text-body text-ink-2">{greeting()}{profile?.name ? `, ${profile.name}` : ""}.</p>
+        <h1 className="mt-1.5 text-balance font-display text-display md:text-[3rem]">What should I wear?</h1>
         <WinterNudge />
         {unchecked > 0 && (
           <Link href="/wardrobe" className="mt-4 flex items-center gap-3 rounded-lg border border-line bg-surface p-3.5 text-caption text-ink-2 transition-colors hover:border-ink-3 hover:text-ink">
@@ -105,40 +100,39 @@ export default function Home() {
       </header>
 
       {missing ? (
-        <motion.section initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1, ease: EASE }}
-          className="mt-8 overflow-hidden rounded-xl bg-ink p-6 text-on-ink md:p-10">
-          <p className="text-label uppercase opacity-60">Getting started</p>
-          <h2 className="mt-3 max-w-sm font-display text-title text-on-ink">Add {Math.max(1, GOAL - items.length)} more {GOAL - items.length === 1 ? "piece" : "pieces"} and we&apos;ll start dressing you.</h2>
-          <p className="mt-2 max-w-sm text-caption opacity-70">{missing}</p>
-          <div className="mt-6 flex gap-1.5" aria-label={`${Math.min(items.length, GOAL)} of ${GOAL} added`}>
-            {Array.from({ length: GOAL }, (_, i) => (
-              <motion.span key={i} className="h-1 flex-1 rounded-full bg-on-ink/20" initial={false}>
-                <motion.span className="block h-full rounded-full bg-on-ink" initial={{ width: 0 }} animate={{ width: i < items.length ? "100%" : 0 }} transition={{ delay: 0.3 + i * 0.08, ease: EASE }} />
-              </motion.span>
-            ))}
-          </div>
-          <Link href="/add" className="mt-8 inline-flex h-12 items-center gap-2 rounded-full bg-on-ink px-6 font-semibold text-ink transition-[transform,opacity] hover:opacity-90 active:scale-[0.98]">
+        <section className="mt-7 rounded-xl border border-line bg-surface p-5 sm:p-7">
+          <span className="grid size-11 place-items-center rounded-full bg-stone text-champagne"><Shirt className="size-5" aria-hidden /></span>
+          <h2 className="mt-4 font-display text-[1.375rem]">{items.length ? "Build out your wardrobe" : "Start with what you wear most"}</h2>
+          <p className="mt-1.5 max-w-md text-body text-ink-2">{missing}</p>
+          <Link href="/add" className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-full bg-ink px-5 font-semibold text-on-ink transition-colors hover:bg-ink/90">
             <Plus className="size-4" aria-hidden /> Add a piece
           </Link>
-        </motion.section>
+        </section>
       ) : (
         <section className="mt-8">
-          <SectionHead title="Today's look" href="/outfits" label="More" />
+          <SectionHead title="Today's look" />
           <OccasionBar list={occasions} value={occasion} onChange={(o) => { setOccasion(o); setPick(0); }} />
-          <div className="mt-5 md:grid md:grid-cols-[minmax(0,420px)_1fr] md:items-start md:gap-10">
+          <div className="mt-4 max-w-2xl">
             <AnimatePresence mode="wait">
-              <motion.div key={top ? top.items.map((i) => i.id).join() : "none"} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.35, ease: EASE }}>
-                {top ? <SuggestionCard s={top} occasion={occasion} index={pick % list.length} swapper={swapper} meta={list.length > 1 ? `${(pick % list.length) + 1} of ${list.length}` : undefined} onNext={list.length > 1 ? () => setPick((x) => x + 1) : undefined} /> : <p className="rounded-xl border border-line bg-surface p-6 text-ink-2">{gap ?? `Nothing fits ${occasion.toLowerCase()} yet. Try another occasion.`}</p>}
+              <motion.div key={top ? top.items.map((i) => i.id).join() : "none"} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.18, ease: EASE }}>
+                {top ? <SuggestionCard s={top} occasion={occasion} index={pick % list.length} swapper={swapper} meta={list.length > 1 ? `${(pick % list.length) + 1} of ${list.length}` : undefined} onNext={list.length > 1 ? () => setPick((x) => x + 1) : undefined} featured /> : <p className="rounded-xl border border-line bg-surface p-6 text-ink-2">{gap ?? `Nothing fits ${occasion.toLowerCase()} yet. Try another occasion.`}</p>}
               </motion.div>
             </AnimatePresence>
-            <div className="mt-10 hidden md:mt-0 md:block">
-              <p className="text-label uppercase text-ink-3">Why this look</p>
-              <p className="mt-3 max-w-sm font-display text-heading text-ink-2">Picked from your {items.length} pieces for {occasion.toLowerCase()}, your taste in {profile?.prefs.styles.slice(0, 2).join(" and ").toLowerCase() || "style"}, and today&apos;s weather.</p>
-              <Link href="/outfits" className="mt-6 inline-flex items-center gap-1.5 text-caption underline underline-offset-4">More options <ArrowRight className="size-3.5" aria-hidden /></Link>
-            </div>
           </div>
         </section>
       )}
+
+      <div className="mt-5 flex flex-wrap gap-2" aria-label="Wardrobe shortcuts" role="group">
+        <Link href="/wardrobe" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-3.5 text-caption font-medium text-ink-2 hover:bg-stone hover:text-ink">
+          <Shirt className="size-4" aria-hidden /> Wardrobe
+        </Link>
+        <Link href="/outfits" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-3.5 text-caption font-medium text-ink-2 hover:bg-stone hover:text-ink">
+          <Sparkles className="size-4" aria-hidden /> Find outfits
+        </Link>
+        <Link href="/outfits?tab=saved" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-3.5 text-caption font-medium text-ink-2 hover:bg-stone hover:text-ink">
+          <Bookmark className="size-4" aria-hidden /> Saved looks
+        </Link>
+      </div>
 
       <Row title="Rediscover" items={forgotten} urls={urls} onOpen={setOpenId} />
       <Row title="Recently added" items={recent} urls={urls} onOpen={setOpenId} href="/wardrobe" />
