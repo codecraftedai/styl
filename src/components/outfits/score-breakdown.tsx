@@ -15,7 +15,7 @@ const word = (v: number) => (v >= 8 ? "Strong" : v >= 6 ? "Good" : v >= 4 ? "Fai
 type ScoreBreakdownProps = { rating: number; factors: Record<Factor, number | null>; defaultOpen?: boolean; note?: string };
 
 /** Stylist score with a collapsible per-factor breakdown. Collapsed by default so the photos stay the focus. */
-const NOTE = "A stylist's judgement from colour, occasion, style, shoes and proportions. Your own taste decides the order, not this score.";
+const NOTE = "A stylist's judgement from colour, occasion, style, shoes and proportions. The highest stylist rating gets the pick. Taste and variety help rank the other looks.";
 
 export function ScoreBreakdown({ rating, factors, defaultOpen = false, note = NOTE }: ScoreBreakdownProps) {
   const [open, setOpen] = useState(defaultOpen);
@@ -36,27 +36,35 @@ export function ScoreBreakdown({ rating, factors, defaultOpen = false, note = NO
         {open && (
           <motion.div id={id} initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }} className="overflow-hidden">
-            <dl className="flex flex-col gap-3 px-1 pt-4">
-              {(Object.keys(LABEL) as Factor[]).map((f) => {
-                const v = factors[f];
-                return (
-                  <div key={f} className="grid grid-cols-[7.5rem_1fr] items-center gap-3 text-caption">
-                    <dt className="text-ink-3">{LABEL[f]}</dt>
-                    <dd className="flex items-center gap-3">
-                      <span className="h-1 flex-1 overflow-hidden rounded-full bg-line" aria-hidden>
-                        {/* Inline width: the one value Tailwind can't express statically. */}
-                        {v !== null && <span className="block h-full rounded-full bg-ink-2" style={{ width: `${v * 10}%` }} />}
-                      </span>
-                      <span className={cn("shrink-0 text-right", v === null ? "text-ink-3" : "text-ink")}>{v === null ? UNKNOWN[f] : word(v)}</span>
-                    </dd>
-                  </div>
-                );
-              })}
-            </dl>
-            <p className="px-1 pt-3 pb-1 text-[12px] text-ink-3">{note}</p>
+            <ScoreFactors factors={factors} note={note} />
           </motion.div>
         )}
       </AnimatePresence>
+    </div>
+  );
+}
+
+export function ScoreFactors({ factors, note = NOTE }: { factors: ScoreBreakdownProps["factors"]; note?: string }) {
+  return (
+    <div>
+    <dl className="flex flex-col gap-3 px-1 pt-4">
+      {(Object.keys(LABEL) as Factor[]).map((f) => {
+        const v = factors[f];
+        return (
+          <div key={f} className="grid grid-cols-[7.5rem_1fr] items-center gap-3 text-caption">
+            <dt className="text-ink-3">{LABEL[f]}</dt>
+            <dd className="flex items-center gap-3">
+              <span className="h-1 flex-1 overflow-hidden rounded-full bg-line" aria-hidden>
+                {/* Inline width: the one value Tailwind can't express statically. */}
+                {v !== null && <span className="block h-full rounded-full bg-ink-2" style={{ width: `${v * 10}%` }} />}
+              </span>
+              <span className={cn("shrink-0 text-right", v === null ? "text-ink-3" : "text-ink")}>{v === null ? UNKNOWN[f] : word(v)}</span>
+            </dd>
+          </div>
+        );
+      })}
+    </dl>
+    <p className="px-1 pt-3 pb-1 text-[12px] text-ink-3">{note}</p>
     </div>
   );
 }

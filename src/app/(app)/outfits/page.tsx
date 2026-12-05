@@ -7,7 +7,6 @@ import { motion } from "motion/react";
 import { Shuffle, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { IconButton } from "@/components/ui/icon-button";
 import { Builder } from "@/components/outfits/builder";
 import { OccasionBar } from "@/components/outfits/occasion-bar";
 import { SavedList } from "@/components/outfits/saved-list";
@@ -26,7 +25,7 @@ export default function OutfitsPage() {
 
 function OutfitRoute() {
   const params = useSearchParams();
-  return <Outfits key={params.get("with") ?? ""} />;
+  return <Outfits key={JSON.stringify([params.get("with"), params.get("occasion")])} />;
 }
 
 function Outfits() {
@@ -42,20 +41,23 @@ function Outfits() {
     else query.set("tab", next.toLowerCase());
     router.replace(query.size ? `/outfits?${query}` : "/outfits", { scroll: false });
   }
-  const [occasion, setOccasion] = useState(() => defaultOccasion(occasions, profile?.prefs.occasions ?? []));
+  const [occasion, setOccasion] = useState(() => occasions.find((value) => value === params.get("occasion")) ?? defaultOccasion(occasions, profile?.prefs.occasions ?? []));
   const [seed, setSeed] = useState(1);
   const withId = params.get("with");
 
   const { list, swapper, missing, gap, weather, now, season, wet } = useSuggestions(occasion, seed, withId);
+  const recommended = list.find((look) => look.verdict);
+  const alternatives = list.filter((look) => look !== recommended);
   const anchor = items.find((i) => i.id === withId);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pt-safe md:px-10">
-      <header className="flex items-end justify-between pt-8 pb-6">
+    <div className="mx-auto max-w-5xl px-4 pt-safe md:px-10">
+      <header className="flex flex-wrap items-end justify-between gap-2 pt-6 pb-5 md:pt-10">
         <div>
           <h1 className="font-display text-title">Outfits</h1>
-          <div className="mt-1"><WeatherLine weather={weather} now={now} season={season} wet={wet} /></div>
+          <p className="mt-1 text-caption text-ink-3">Choose a look from your wardrobe.</p>
         </div>
+        <WeatherLine weather={weather} now={now} season={season} wet={wet} />
       </header>
 
       <div role="tablist" aria-label="Outfits" className="mb-6 grid grid-cols-3 gap-1 rounded-2xl bg-surface p-1 md:max-w-md">
@@ -70,10 +72,15 @@ function Outfits() {
 
       {tab === "For you" && (
         <>
-          <div className="flex items-center gap-3">
-            <div className="min-w-0 flex-1"><OccasionBar list={occasions} value={occasion} onChange={(o) => { setOccasion(o); setSeed(1); }} /></div>
-            <IconButton label="Shuffle suggestions" tone="filled" icon={<Shuffle className="size-[18px]" />} onClick={() => setSeed((s) => s + 1)} disabled={!list.length} />
-          </div>
+          <section aria-label="Choose an occasion" className="mb-4 rounded-2xl border border-line p-2">
+            <div className="flex items-center justify-between gap-2 px-2">
+              <h2 className="text-caption font-semibold text-ink">Occasion</h2>
+              <Button size="sm" variant="ghost" onClick={() => setSeed((value) => value + 1)} disabled={!list.length}>
+                <Shuffle className="size-4" aria-hidden /> Shuffle
+              </Button>
+            </div>
+            <OccasionBar list={occasions} value={occasion} onChange={(o) => { setOccasion(o); setSeed(1); }} />
+          </section>
           {anchor && (
             <div className="mt-4 flex items-center justify-between gap-3 rounded-lg border border-line bg-surface py-2 pr-2 pl-4 text-caption">
               <span className="text-ink-2">Styling your <span className="font-medium text-ink">{anchor.name.toLowerCase()}</span></span>
@@ -89,17 +96,21 @@ function Outfits() {
               body={gap ?? (anchor ? "We couldn't build a look around this piece. Add something to pair with it." : "Try another occasion, or add a few more pieces.")}
               action={gap ? <Link href="/add" className="inline-flex h-12 items-center rounded-full bg-ink px-6 font-semibold text-on-ink transition-colors hover:bg-ink/90">Add a piece</Link> : undefined} />
           ) : (
-            <>
-            <p className="mt-5 text-caption text-ink-3" role="status">{list.length} {list.length === 1 ? "look" : "looks"} for {occasion.toLowerCase()}<span className="md:hidden">{list.length > 1 && " · swipe for more"}</span></p>
-            <motion.div key={`${occasion}-${seed}`} className="mt-3 -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-6 no-scrollbar md:mx-0 md:grid md:grid-cols-2 md:gap-4 md:overflow-visible md:px-0 xl:grid-cols-3"
-              initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>
-              {list.map((s, i) => (
-                <div key={s.items.map((x) => x.id).join()} className="w-[82vw] max-w-sm shrink-0 snap-center md:w-auto md:max-w-none">
-                  <SuggestionCard s={s} occasion={occasion} index={i} swapper={swapper} must={withId ?? undefined} />
-                </div>
-              ))}
-            </motion.div>
-            </>
+            <div key={`${occasion}-${seed}`} className="mt-5 space-y-6">
+              <p role="status" className="sr-only">{list.length} {list.length === 1 ? "look" : "looks"} for {occasion.toLowerCase()}</p>
+              {recommended && <SuggestionCard key={recommended.items.map((item) => item.id).join()} s={recommended} occasion={occasion} index={0} swapper={swapper} must={withId ?? undefined} featured />}
+              {alternatives.length > 0 && (
+                <section aria-labelledby="other-looks">
+                  <div className="mb-3 flex items-baseline justify-between gap-2">
+                    <h2 id="other-looks" className="font-display text-heading">More looks</h2>
+                    <p className="text-caption text-ink-3">{alternatives.length} {alternatives.length === 1 ? "option" : "options"}</p>
+                  </div>
+                  <div className="grid items-start gap-3 sm:grid-cols-2">
+                    {alternatives.map((look, index) => <SuggestionCard key={look.items.map((item) => item.id).join()} s={look} occasion={occasion} index={index + (recommended ? 1 : 0)} swapper={swapper} must={withId ?? undefined} />)}
+                  </div>
+                </section>
+              )}
+            </div>
           )}
         </>
       )}
